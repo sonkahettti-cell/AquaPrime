@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Phone, MessageCircle, Send } from "lucide-react";
 
 import Section from "@/components/ui/Section";
@@ -13,7 +14,7 @@ import { contacts } from "@/data/contacts";
 export default function CTA() {
   const [loading, setLoading] = useState(false);
   const [status, setStatus] = useState("");
-  const [formStartedAt] = useState(Date.now());
+  const formStartedAt = useRef<number | null>(null);
 
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
@@ -35,7 +36,13 @@ export default function CTA() {
     }
 
     // Проверка времени заполнения
-    const fillTime = Date.now() - formStartedAt;
+    if (formStartedAt.current === null) {
+      setStatus("Пожалуйста, заполните форму и попробуйте ещё раз.");
+      setLoading(false);
+      return;
+    }
+
+    const fillTime = Date.now() - formStartedAt.current;
 
     if (fillTime < 3000) {
       setStatus("Слишком быстро. Попробуйте ещё раз.");
@@ -47,31 +54,31 @@ export default function CTA() {
       name: formData.get("name"),
       phone: formData.get("phone"),
       message: formData.get("message"),
-      startedAt: formStartedAt,
+      startedAt: formStartedAt.current,
     };
 
     try {
       const response = await fetch("https://api.aqprime.ru", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify(data),
-  }
-);
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
+      });
 
-const result = await response.json();
+      const result = await response.json();
 
-if (!response.ok) {
-  console.error(result);
-  throw new Error(result.error || "Worker error");
-}
+      if (!response.ok) {
+        console.error(result);
+        throw new Error(result.error || "Worker error");
+      }
 
       setStatus(
         "Спасибо! Мы получили заявку и свяжемся с вами в ближайшее время."
       );
 
       form.reset();
+      formStartedAt.current = null;
     } catch {
       setStatus("Ошибка отправки. Попробуйте ещё раз.");
     } finally {
@@ -83,10 +90,8 @@ if (!response.ok) {
     <Section id="contacts" background="dark">
       <Container>
         <div className="grid gap-12 lg:grid-cols-2 lg:items-center">
-
           <FadeIn>
             <div>
-
               <span className="inline-flex rounded-full bg-cyan-500/20 px-4 py-2 text-sm font-semibold text-cyan-300">
                 Бесплатная консультация
               </span>
@@ -104,12 +109,8 @@ if (!response.ok) {
               </p>
 
               <div className="mt-10 space-y-6">
-
                 <div className="flex items-center gap-4">
-                  <Phone
-                    size={22}
-                    className="text-cyan-400"
-                  />
+                  <Phone size={22} className="text-cyan-400" />
 
                   <span className="font-medium text-white">
                     {contacts.phone}
@@ -117,13 +118,9 @@ if (!response.ok) {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <MessageCircle
-                    size={22}
-                    className="text-cyan-400"
-                  />
+                  <MessageCircle size={22} className="text-cyan-400" />
 
                   <div className="flex gap-5">
-
                     <a
                       href={contacts.whatsapp}
                       target="_blank"
@@ -141,29 +138,22 @@ if (!response.ok) {
                     >
                       MAX
                     </a>
-
                   </div>
                 </div>
 
                 <div className="flex items-center gap-4">
-                  <Send
-                    size={22}
-                    className="text-cyan-400"
-                  />
+                  <Send size={22} className="text-cyan-400" />
 
                   <span className="font-medium text-white">
                     Обычно отвечаем в течение 15 минут
                   </span>
                 </div>
-
               </div>
-
             </div>
           </FadeIn>
 
           <FadeIn delay={0.15}>
             <Card className="rounded-3xl border-0 bg-white p-8 shadow-2xl lg:p-10">
-
               <h3 className="text-3xl font-bold text-[#0B2E59]">
                 Получить консультацию
               </h3>
@@ -176,9 +166,13 @@ if (!response.ok) {
 
               <form
                 onSubmit={handleSubmit}
+                onChangeCapture={() => {
+                  if (formStartedAt.current === null) {
+                    formStartedAt.current = Date.now();
+                  }
+                }}
                 className="mt-8 space-y-5"
               >
-
                 <input
                   name="name"
                   required
@@ -218,7 +212,6 @@ if (!response.ok) {
                     ? "Отправка..."
                     : "Получить консультацию"}
                 </Button>
-
               </form>
 
               {status && (
@@ -226,10 +219,8 @@ if (!response.ok) {
                   {status}
                 </p>
               )}
-
             </Card>
           </FadeIn>
-
         </div>
       </Container>
     </Section>

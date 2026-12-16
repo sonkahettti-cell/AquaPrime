@@ -1,6 +1,8 @@
+
 "use client";
 
 import InputMask from "react-input-mask";
+import type { InputHTMLAttributes } from "react";
 
 interface PhoneInputProps {
   value: string;
@@ -15,13 +17,12 @@ export default function PhoneInput({
 }: PhoneInputProps) {
   return (
     <div className="space-y-2">
-
       <InputMask
         mask="+7 (999) 999-99-99"
         value={value}
         onChange={(e) => onChange(e.target.value)}
       >
-        {(inputProps: any) => (
+        {(inputProps: InputHTMLAttributes<HTMLInputElement>) => (
           <input
             {...inputProps}
             type="tel"
@@ -44,7 +45,6 @@ export default function PhoneInput({
           {error}
         </p>
       )}
-
     </div>
   );
 }
